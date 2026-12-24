@@ -1,0 +1,29 @@
+# 依存パッケージ
+/node_modules
+
+# Next.js のビルド成果物
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# テスト
+/coverage
+
+# 環境変数（実際の値は Git に入れない。.env.example だけをコミットする）
+.env*.local
+.env
+
+# OS・エディタ
+.DS_Store
+Thumbs.db
+*.pem
+npm-debug.log*
+
+# Vercel
+.vercel
+
+# 教材の参考実装・作業フォルダ（同じフォルダにある場合）
+/reference/
+/reference-sim/

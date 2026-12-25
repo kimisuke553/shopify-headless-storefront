@@ -27,3 +27,6 @@ npm-debug.log*
 # 教材の参考実装・作業フォルダ（同じフォルダにある場合）
 /reference/
 /reference-sim/
+
+# 手順の記録用スクリーンショット（トークンが写った画像を含むため Git に入れない）
+/screenshot/

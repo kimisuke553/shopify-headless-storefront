@@ -15,6 +15,8 @@ interface ErrorPageProps {
 export default function ErrorPage({ retry }: ErrorPageProps) {
   return (
     <div className={styles.status} role="alert">
+      {/* error.tsx は Client Component なので metadata を書けない。React 19 では <title> を置けば <head> に入る */}
+      <title>エラー | MONO &amp; CO.</title>
       <h1 className={styles.title}>ページを表示できませんでした</h1>
       <p>読み込みに失敗しました。通信状況を確認して、もう一度お試しください。</p>
       <div className={styles.actions}>

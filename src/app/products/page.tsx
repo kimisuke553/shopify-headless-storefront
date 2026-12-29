@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CategoryFilter } from "@/components/product/CategoryFilter";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { CATEGORY_LABELS, isCategorySlug, type CategorySlug } from "@/domain/category";
 import { getProducts, getProductsByCategory } from "@/server/catalog";
+import NotFound, { metadata as notFoundMetadata } from "../not-found";
 import styles from "./page.module.css";
 
 interface ProductsPageProps {
@@ -21,8 +21,8 @@ function parseCategory(value: string | string[] | undefined): CategorySlug | nul
 
 export async function generateMetadata({ searchParams }: ProductsPageProps): Promise<Metadata> {
   const category = parseCategory((await searchParams).category);
-  // メタデータの段階でも 404 扱いにする（タブのタイトルが商品名や「商品一覧」のまま残らないように）
-  if (category === "invalid") notFound();
+  // タブのタイトルも 404 の画面に合わせる
+  if (category === "invalid") return notFoundMetadata;
   const label = category === null ? null : CATEGORY_LABELS[category];
   return {
     title: label ?? "商品一覧",
@@ -32,14 +32,29 @@ export async function generateMetadata({ searchParams }: ProductsPageProps): Pro
   };
 }
 
+/**
+ * 存在しないカテゴリの 404。notFound() は使わず、404 の画面をページの中身として描く。
+ * notFound() の表示は URL のパスが変わるまで解除されないので、?category= だけが変わる移動
+ * （404 の「商品一覧を見る」・ヘッダーのナビ・ブラウザの「戻る」）で 404 が残ってしまうため。
+ */
+function CategoryNotFound() {
+  return (
+    <>
+      {/* notFound() が付けてくれる noindex を自分で付ける（React が head に移す） */}
+      <meta name="robots" content="noindex" />
+      <NotFound />
+    </>
+  );
+}
+
 /** S-02 商品一覧（カテゴリ絞り込みは URL の ?category=） */
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const category = parseCategory((await searchParams).category);
-  if (category === "invalid") notFound();
+  if (category === "invalid") return <CategoryNotFound />;
 
   const products = category === null ? await getProducts() : await getProductsByCategory(category);
   // コレクションが Shopify に無い＝存在しないカテゴリとして 404
-  if (products === null) notFound();
+  if (products === null) return <CategoryNotFound />;
 
   return (
     <div>

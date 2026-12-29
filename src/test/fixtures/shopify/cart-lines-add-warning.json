@@ -1,0 +1,70 @@
+{
+  "data": {
+    "cartLinesAdd": {
+      "cart": {
+        "id": "gid://shopify/Cart/Z2NwLWFzaWEtbm9ydGhlYXN0MTowMUpGS0Q?key=4f7a2c9e1b8d3a6f5e0c2b7d9a1e4f3c",
+        "checkoutUrl": "https://mono-and-co.myshopify.com/cart/c/Z2NwLWFzaWEtbm9ydGhlYXN0MTowMUpGS0Q?key=4f7a2c9e1b8d3a6f5e0c2b7d9a1e4f3c",
+        "totalQuantity": 1,
+        "cost": {
+          "subtotalAmount": {
+            "amount": "3800.0",
+            "currencyCode": "JPY"
+          },
+          "totalAmount": {
+            "amount": "3800.0",
+            "currencyCode": "JPY"
+          }
+        },
+        "lines": {
+          "nodes": [
+            {
+              "id": "gid://shopify/CartLine/1a2b3c4d-0001?cart=Z2NwLWFzaWEtbm9ydGhlYXN0MTowMUpGS0Q",
+              "quantity": 1,
+              "cost": {
+                "amountPerQuantity": {
+                  "amount": "3800.0",
+                  "currencyCode": "JPY"
+                },
+                "subtotalAmount": {
+                  "amount": "3800.0",
+                  "currencyCode": "JPY"
+                }
+              },
+              "merchandise": {
+                "id": "gid://shopify/ProductVariant/9101000000005",
+                "title": "ブラック / M",
+                "availableForSale": true,
+                "selectedOptions": [
+                  {
+                    "name": "カラー",
+                    "value": "ブラック"
+                  },
+                  {
+                    "name": "サイズ",
+                    "value": "M"
+                  }
+                ],
+                "image": {
+                  "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-black.jpg?v=1734567890",
+                  "altText": null
+                },
+                "product": {
+                  "handle": "organic-cotton-tee",
+                  "title": "オーガニックコットン Tシャツ"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "userErrors": [],
+      "warnings": [
+        {
+          "code": "MERCHANDISE_NOT_ENOUGH_STOCK",
+          "message": "在庫が不足しているため、数量を 1 に変更しました。",
+          "target": "gid://shopify/CartLine/1a2b3c4d-0001?cart=Z2NwLWFzaWEtbm9ydGhlYXN0MTowMUpGS0Q"
+        }
+      ]
+    }
+  }
+}

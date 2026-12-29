@@ -1,0 +1,52 @@
+{
+  "data": {
+    "product": {
+      "id": "gid://shopify/Product/9001000000006",
+      "handle": "canvas-tote-bag",
+      "title": "キャンバス トートバッグ",
+      "descriptionHtml": "<p>厚手のキャンバス地で、A4 サイズがすっぽり入るトートバッグです。</p>",
+      "availableForSale": true,
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tote-natural.jpg?v=1734567890",
+        "altText": null
+      },
+      "priceRange": {
+        "minVariantPrice": { "amount": "3200.0", "currencyCode": "JPY" }
+      },
+      "images": {
+        "nodes": [
+          {
+            "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tote-natural.jpg?v=1734567890",
+            "altText": null
+          }
+        ]
+      },
+      "options": [
+        {
+          "name": "カラー",
+          "optionValues": [{ "name": "ナチュラル" }, { "name": "ブラック" }]
+        }
+      ],
+      "variants": {
+        "nodes": [
+          {
+            "id": "gid://shopify/ProductVariant/9106000000001",
+            "title": "ナチュラル",
+            "availableForSale": true,
+            "selectedOptions": [{ "name": "カラー", "value": "ナチュラル" }],
+            "price": { "amount": "3200.0", "currencyCode": "JPY" },
+            "image": null
+          },
+          {
+            "id": "gid://shopify/ProductVariant/9106000000002",
+            "title": "ブラック",
+            "availableForSale": true,
+            "selectedOptions": [{ "name": "カラー", "value": "ブラック" }],
+            "price": { "amount": "3200.0", "currencyCode": "JPY" },
+            "image": null
+          }
+        ]
+      }
+    }
+  }
+}

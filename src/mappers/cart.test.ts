@@ -45,6 +45,20 @@ describe("mapCart", () => {
   it("販売終了になった行は availableForSale: false のまま（行に案内を出すため）", () => {
     expect(cart.lines[1]?.availableForSale).toBe(false);
   });
+
+  it("数量 0 の行（在庫切れで追加できなかった商品）は画面用の Cart に含めない", () => {
+    const raw = rawCart();
+    const [first, second] = raw.lines.nodes;
+    if (first === undefined || second === undefined) throw new Error("fixture の行が足りない");
+
+    const mapped = mapCart({
+      ...raw,
+      lines: { ...raw.lines, nodes: [first, { ...second, quantity: 0 }] },
+    });
+
+    expect(mapped.lines.map((line) => line.id)).toEqual([first.id]);
+    expect(mapped.totalQuantity).toBe(2);
+  });
 });
 
 describe("カート ID と checkoutUrl", () => {

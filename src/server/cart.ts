@@ -22,7 +22,7 @@ import {
   type RawCart,
   type RawCartMutationPayload,
 } from "@/services/shopify/schemas";
-import { AppFailure } from "./app-error";
+import { AppFailure, toAppError } from "./app-error";
 import { clearCartId, readCartId, saveCartId } from "./cart-cookie";
 
 /** カートは自分だけの・書き換わるデータなので、絶対にキャッシュしない */
@@ -71,6 +71,28 @@ function isMissingCart(payload: RawCartMutationPayload): boolean {
 }
 
 /**
+ * 在庫切れで追加できなかった商品の、数量 0 の行を Shopify のカートから取り除く。
+ * 残しておくと、その後のどの操作にも「在庫切れ」の warning が付き、関係のない知らせが出続ける。
+ * もとの操作は済んでいるので、ここで失敗しても記録だけして続ける（画面には mapCart が出さない）。
+ */
+async function discardEmptyLines(cart: RawCart): Promise<void> {
+  const lineIds = cart.lines.nodes.filter((line) => line.quantity === 0).map((line) => line.id);
+  if (lineIds.length === 0) return;
+
+  try {
+    await graphqlFetch({
+      operationName: "CartLinesRemove",
+      document: CART_LINES_REMOVE,
+      variables: { cartId: extractCartId(cart), lineIds },
+      schema: cartLinesRemoveDataSchema,
+      cache: NO_STORE,
+    });
+  } catch (error) {
+    toAppError(error, "discardEmptyLines");
+  }
+}
+
+/**
  * ミューテーションの結果を確かめて、画面用の形にする。
  * userErrors があれば失敗（操作は適用されていない）。warnings は CartNotice にして返す。
  * 成功したら Cookie を保存し直して、有効期限（30日）を延ばす。
@@ -95,6 +117,7 @@ async function completeMutation(
   }
 
   await saveCartId(extractCartId(payload.cart));
+  await discardEmptyLines(payload.cart);
   return { cart: mapCart(payload.cart), notices: warningsToNotices(payload.warnings) };
 }
 
@@ -213,7 +236,8 @@ export async function createCheckoutUrl(): Promise<CheckoutUrl> {
     await clearCartId();
     throw new AppFailure("CART_EXPIRED");
   }
-  if (raw.lines.nodes.length === 0) throw new AppFailure("CART_EMPTY");
+  // 画面と同じ基準で空かどうかを決める（数量 0 の行しか無いカートも空とみなす）
+  if (mapCart(raw).lines.length === 0) throw new AppFailure("CART_EMPTY");
 
   const url = extractCheckoutUrl(raw);
   if (url === null) {

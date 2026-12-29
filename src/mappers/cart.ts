@@ -44,9 +44,13 @@ function mapCartLine(raw: RawCartLine): CartLine {
   };
 }
 
-/** Shopify のカート → 画面用の Cart（id と checkoutUrl は写さない） */
+/**
+ * Shopify のカート → 画面用の Cart（id と checkoutUrl は写さない）。
+ * 在庫切れの商品を追加しようとすると、Shopify は数量 0 の行をカートに残す。買える物ではないので写さない
+ * （追加できなかったことは warnings → CartNotice で伝える）。
+ */
 export function mapCart(raw: RawCart): Cart {
-  return buildCart(raw.lines.nodes.map(mapCartLine));
+  return buildCart(raw.lines.nodes.filter((line) => line.quantity > 0).map(mapCartLine));
 }
 
 function toTargetLineId(target: string): LineId | null {

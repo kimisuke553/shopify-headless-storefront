@@ -165,6 +165,46 @@ describe("addVariantToCart", () => {
   });
 });
 
+describe("在庫切れで追加できず、Shopify のカートに数量 0 の行が残ったとき", () => {
+  /** 2行目が数量 0 になったカート */
+  function rawCartWithEmptyLine() {
+    const raw = rawCart();
+    const nodes = raw.lines.nodes.map((line, index) =>
+      index === 1 ? { ...line, quantity: 0 } : line,
+    );
+    return { ...raw, lines: { ...raw.lines, nodes } };
+  }
+  const OUT_OF_STOCK = { code: "MERCHANDISE_OUT_OF_STOCK", message: "x", target: "" };
+
+  it("その行を Shopify のカートからも取り除き、知らせは返す", async () => {
+    readCartIdMock.mockResolvedValue(COOKIE_CART_ID);
+    respond({ cartLinesAdd: mutationPayload(rawCartWithEmptyLine(), [], [OUT_OF_STOCK]) });
+    respond({ cartLinesRemove: mutationPayload(rawCart()) });
+
+    const result = await addVariantToCart(VARIANT_ID);
+
+    expect(operations()).toEqual(["CartLinesAdd", "CartLinesRemove"]);
+    expect(graphqlFetchMock.mock.calls[1]?.[0].variables).toEqual({
+      cartId: NEW_CART_ID,
+      lineIds: [rawCart().lines.nodes[1]?.id],
+    });
+    expect(result.cart.lines.map((line) => line.id)).toEqual([EXISTING_LINE_ID]);
+    expect(result.notices).toEqual([expect.objectContaining({ code: "ITEM_UNAVAILABLE" })]);
+  });
+
+  it("取り除くのに失敗しても、もとの操作は成功のまま返す", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    readCartIdMock.mockResolvedValue(COOKIE_CART_ID);
+    respond({ cartLinesAdd: mutationPayload(rawCartWithEmptyLine(), [], [OUT_OF_STOCK]) });
+    graphqlFetchMock.mockRejectedValueOnce(new Error("network"));
+
+    const result = await addVariantToCart(VARIANT_ID);
+
+    expect(result.cart.lines.map((line) => line.id)).toEqual([EXISTING_LINE_ID]);
+    consoleError.mockRestore();
+  });
+});
+
 describe("updateLineQuantity / removeLine", () => {
   it("いまのカートにある行だけを更新する", async () => {
     readCartIdMock.mockResolvedValue(COOKIE_CART_ID);
@@ -222,6 +262,15 @@ describe("createCheckoutUrl", () => {
 
     readCartIdMock.mockResolvedValue(COOKIE_CART_ID);
     respond({ cart: { ...rawCart(), lines: { nodes: [] } } });
+    await expect(createCheckoutUrl()).rejects.toMatchObject({ code: "CART_EMPTY" });
+  });
+
+  it("数量 0 の行（在庫切れで追加できなかった商品）しか無いなら CART_EMPTY", async () => {
+    readCartIdMock.mockResolvedValue(COOKIE_CART_ID);
+    const raw = rawCart();
+    const nodes = raw.lines.nodes.map((line) => ({ ...line, quantity: 0 }));
+    respond({ cart: { ...raw, lines: { ...raw.lines, nodes } } });
+
     await expect(createCheckoutUrl()).rejects.toMatchObject({ code: "CART_EMPTY" });
   });
 

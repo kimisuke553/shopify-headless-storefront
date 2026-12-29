@@ -1,0 +1,128 @@
+{
+  "data": {
+    "product": {
+      "id": "gid://shopify/Product/9001000000001",
+      "handle": "organic-cotton-tee",
+      "title": "オーガニックコットン Tシャツ",
+      "descriptionHtml": "<p>肌ざわりのやわらかい<strong>オーガニックコットン</strong>を使った、ユニセックスの定番Tシャツです。</p>\n<h3>素材とお手入れ</h3>\n<ul>\n<li>綿100%（オーガニックコットン）</li>\n<li>洗濯機で洗えます</li>\n</ul>",
+      "availableForSale": true,
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-white.jpg?v=1734567890",
+        "altText": "オーガニックコットン Tシャツ ホワイト"
+      },
+      "priceRange": {
+        "minVariantPrice": { "amount": "3800.0", "currencyCode": "JPY" }
+      },
+      "images": {
+        "nodes": [
+          {
+            "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-white.jpg?v=1734567890",
+            "altText": "オーガニックコットン Tシャツ ホワイト"
+          },
+          {
+            "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-black.jpg?v=1734567890",
+            "altText": null
+          }
+        ]
+      },
+      "options": [
+        {
+          "name": "カラー",
+          "optionValues": [{ "name": "ホワイト" }, { "name": "ブラック" }]
+        },
+        {
+          "name": "サイズ",
+          "optionValues": [{ "name": "S" }, { "name": "M" }, { "name": "L" }]
+        }
+      ],
+      "variants": {
+        "nodes": [
+          {
+            "id": "gid://shopify/ProductVariant/9101000000001",
+            "title": "ホワイト / S",
+            "availableForSale": true,
+            "selectedOptions": [
+              { "name": "カラー", "value": "ホワイト" },
+              { "name": "サイズ", "value": "S" }
+            ],
+            "price": { "amount": "3800.0", "currencyCode": "JPY" },
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-white.jpg?v=1734567890",
+              "altText": null
+            }
+          },
+          {
+            "id": "gid://shopify/ProductVariant/9101000000002",
+            "title": "ホワイト / M",
+            "availableForSale": false,
+            "selectedOptions": [
+              { "name": "カラー", "value": "ホワイト" },
+              { "name": "サイズ", "value": "M" }
+            ],
+            "price": { "amount": "3800.0", "currencyCode": "JPY" },
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-white.jpg?v=1734567890",
+              "altText": null
+            }
+          },
+          {
+            "id": "gid://shopify/ProductVariant/9101000000003",
+            "title": "ホワイト / L",
+            "availableForSale": true,
+            "selectedOptions": [
+              { "name": "カラー", "value": "ホワイト" },
+              { "name": "サイズ", "value": "L" }
+            ],
+            "price": { "amount": "3800.0", "currencyCode": "JPY" },
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-white.jpg?v=1734567890",
+              "altText": null
+            }
+          },
+          {
+            "id": "gid://shopify/ProductVariant/9101000000004",
+            "title": "ブラック / S",
+            "availableForSale": true,
+            "selectedOptions": [
+              { "name": "カラー", "value": "ブラック" },
+              { "name": "サイズ", "value": "S" }
+            ],
+            "price": { "amount": "3800.0", "currencyCode": "JPY" },
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-black.jpg?v=1734567890",
+              "altText": "オーガニックコットン Tシャツ ブラック"
+            }
+          },
+          {
+            "id": "gid://shopify/ProductVariant/9101000000005",
+            "title": "ブラック / M",
+            "availableForSale": true,
+            "selectedOptions": [
+              { "name": "カラー", "value": "ブラック" },
+              { "name": "サイズ", "value": "M" }
+            ],
+            "price": { "amount": "3800.0", "currencyCode": "JPY" },
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-black.jpg?v=1734567890",
+              "altText": "オーガニックコットン Tシャツ ブラック"
+            }
+          },
+          {
+            "id": "gid://shopify/ProductVariant/9101000000006",
+            "title": "ブラック / L",
+            "availableForSale": true,
+            "selectedOptions": [
+              { "name": "カラー", "value": "ブラック" },
+              { "name": "サイズ", "value": "L" }
+            ],
+            "price": { "amount": "3800.0", "currencyCode": "JPY" },
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-black.jpg?v=1734567890",
+              "altText": "オーガニックコットン Tシャツ ブラック"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

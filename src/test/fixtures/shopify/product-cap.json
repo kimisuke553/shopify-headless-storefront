@@ -1,0 +1,55 @@
+{
+  "data": {
+    "product": {
+      "id": "gid://shopify/Product/9001000000008",
+      "handle": "cotton-cap",
+      "title": "コットン キャップ",
+      "descriptionHtml": "<p>サイズ調整ができる、コットンツイルのキャップです。</p>",
+      "availableForSale": true,
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/cap-beige.jpg?v=1734567890",
+        "altText": "コットン キャップ ベージュ"
+      },
+      "priceRange": {
+        "minVariantPrice": { "amount": "3500.0", "currencyCode": "JPY" }
+      },
+      "images": { "nodes": [] },
+      "options": [
+        {
+          "name": "カラー",
+          "optionValues": [{ "name": "ベージュ" }, { "name": "ブラック" }]
+        },
+        {
+          "name": "サイズ",
+          "optionValues": [{ "name": "ONE SIZE" }]
+        }
+      ],
+      "variants": {
+        "nodes": [
+          {
+            "id": "gid://shopify/ProductVariant/9108000000001",
+            "title": "ベージュ / ONE SIZE",
+            "availableForSale": true,
+            "selectedOptions": [
+              { "name": "カラー", "value": "ベージュ" },
+              { "name": "サイズ", "value": "ONE SIZE" }
+            ],
+            "price": { "amount": "3500.0", "currencyCode": "JPY" },
+            "image": null
+          },
+          {
+            "id": "gid://shopify/ProductVariant/9108000000002",
+            "title": "ブラック / ONE SIZE",
+            "availableForSale": true,
+            "selectedOptions": [
+              { "name": "カラー", "value": "ブラック" },
+              { "name": "サイズ", "value": "ONE SIZE" }
+            ],
+            "price": { "amount": "3500.0", "currencyCode": "JPY" },
+            "image": null
+          }
+        ]
+      }
+    }
+  }
+}

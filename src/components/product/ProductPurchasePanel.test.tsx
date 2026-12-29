@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { addToCart } from "@/app/actions/cart";
+import { EMPTY_CART } from "@/domain/cart";
 import { capProduct, tshirtProduct } from "@/test/products";
 import { ProductPurchasePanel } from "./ProductPurchasePanel";
+
+// Server Action はテストでは呼べないので、偽物に差し替える
+vi.mock("@/app/actions/cart", () => ({ addToCart: vi.fn() }));
+const addToCartMock = vi.mocked(addToCart);
+
+beforeEach(() => {
+  addToCartMock.mockReset();
+});
 
 afterEach(cleanup);
 
@@ -51,6 +61,41 @@ describe("ProductPurchasePanel（Tシャツ：ホワイト/Mだけ在庫0）", (
 
     expect(screen.getByRole("status")).toHaveTextContent("在庫あり");
     expect(screen.getByRole("button", { name: "カートに追加" })).toBeEnabled();
+  });
+
+  it("カートに追加を押すと、選んだバリエーションの ID だけを Server Action に渡す", async () => {
+    addToCartMock.mockResolvedValue({
+      ok: true,
+      data: { cart: { ...EMPTY_CART, totalQuantity: 1 }, notices: [] },
+    });
+    const user = userEvent.setup();
+    render(<ProductPurchasePanel product={tshirtProduct()} />);
+
+    await user.click(screen.getByRole("button", { name: "カラー ブラック" }));
+    await user.click(screen.getByRole("button", { name: "サイズ M" }));
+    await user.click(screen.getByRole("button", { name: "カートに追加" }));
+
+    expect(addToCartMock).toHaveBeenCalledWith({
+      variantId: "gid://shopify/ProductVariant/9101000000005",
+    });
+    expect(
+      await screen.findByText("カートに追加しました（カートの中身：1点）"),
+    ).toBeInTheDocument();
+  });
+
+  it("失敗したら、画面用の文言（userMessage）を表示する", async () => {
+    addToCartMock.mockResolvedValue({
+      ok: false,
+      error: { code: "THROTTLED", userMessage: "ただいま混み合っています。" },
+    });
+    const user = userEvent.setup();
+    render(<ProductPurchasePanel product={tshirtProduct()} />);
+
+    await user.click(screen.getByRole("button", { name: "カラー ブラック" }));
+    await user.click(screen.getByRole("button", { name: "サイズ S" }));
+    await user.click(screen.getByRole("button", { name: "カートに追加" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("ただいま混み合っています。");
   });
 });
 

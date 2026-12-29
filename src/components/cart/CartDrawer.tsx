@@ -6,6 +6,7 @@ import { CartEmpty } from "./CartEmpty";
 import { CartNotice } from "./CartNotice";
 import { CartAnnouncer, useCart } from "./CartUiProvider";
 import styles from "./CartDrawer.module.css";
+import { useFocusHeadingAfterRemoval } from "./useFocusHeadingAfterRemoval";
 
 /**
  * 画面の右から開くカート。ブラウザ標準の <dialog> を showModal() で開く。
@@ -18,6 +19,8 @@ import styles from "./CartDrawer.module.css";
 export function CartDrawer() {
   const { cart, notices, isOpen, closeCart, cartButtonRef } = useCart();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useFocusHeadingAfterRemoval(headingRef, cart.lines.length, isOpen);
 
   // React の state（isOpen）と、ブラウザの <dialog> の開閉をそろえる
   useEffect(() => {
@@ -52,7 +55,7 @@ export function CartDrawer() {
     >
       <div className={styles.inner}>
         <div className={styles.header}>
-          <h2 id="cart-drawer-heading" className={styles.heading}>
+          <h2 ref={headingRef} id="cart-drawer-heading" className={styles.heading}>
             カート（{cart.totalQuantity}点）
           </h2>
           <button

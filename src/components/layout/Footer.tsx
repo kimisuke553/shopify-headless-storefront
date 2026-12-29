@@ -1,0 +1,10 @@
+import styles from "./Footer.module.css";
+
+export function Footer() {
+  return (
+    <footer className={styles.footer}>
+      <p className={styles.brand}>MONO &amp; CO.</p>
+      <p className={styles.note}>© 2026 MONO &amp; CO.（学習用の架空ブランドです）</p>
+    </footer>
+  );
+}

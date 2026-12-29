@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  images: {
+    // next/image で最適化してよい外部画像は Shopify の CDN だけ
+    remotePatterns: [{ protocol: "https", hostname: "cdn.shopify.com", pathname: "/**" }],
+  },
 };
 
 export default nextConfig;

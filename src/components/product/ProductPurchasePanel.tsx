@@ -50,7 +50,8 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       if (result.ok) {
         setSubmitState({ status: "idle" });
         applyCart(result.data.cart, result.data.notices);
-        announce(`${product.title} をカートに追加しました`);
+        // 知らせ（在庫切れで追加できなかった等）があるときは「追加しました」と言わず、CartNotice の読み上げに任せる
+        announce(result.data.notices.length > 0 ? "" : `${product.title} をカートに追加しました`);
         openCart();
       } else {
         setSubmitState({ status: "error", error: result.error });

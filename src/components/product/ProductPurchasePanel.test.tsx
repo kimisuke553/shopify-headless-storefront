@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addToCart } from "@/app/actions/cart";
-import { CartUiProvider } from "@/components/cart/CartUiProvider";
+import { CartUiProvider, useCart } from "@/components/cart/CartUiProvider";
 import { CartButton } from "@/components/layout/CartButton";
 import { EMPTY_CART } from "@/domain/cart";
 import type { Product } from "@/domain/product";
@@ -20,11 +20,27 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+/** 開閉と読み上げの文言を、テストから見えるようにする */
+function CartProbe() {
+  const { isOpen, announcement } = useCart();
+  return (
+    <>
+      <span data-testid="announcement">{announcement}</span>
+      {isOpen ? <span>開いた</span> : null}
+    </>
+  );
+}
+
+function announcement() {
+  return screen.getByTestId("announcement").textContent;
+}
+
 /** 本番と同じく、CartUiProvider の内側に置いて描く（ヘッダーのカートボタンも一緒に） */
 function renderPanel(product: Product) {
   render(
     <CartUiProvider initialCart={EMPTY_CART}>
       <CartButton />
+      <CartProbe />
       <ProductPurchasePanel product={product} />
     </CartUiProvider>,
   );
@@ -93,6 +109,32 @@ describe("ProductPurchasePanel（Tシャツ：ホワイト/Mだけ在庫0）", (
       variantId: "gid://shopify/ProductVariant/9101000000005",
     });
     expect(await screen.findByRole("button", { name: "カートを開く（1点）" })).toBeInTheDocument();
+    expect(announcement()).toBe("オーガニックコットン Tシャツ をカートに追加しました");
+  });
+
+  it("在庫切れで追加できなかった知らせがあるときは「追加しました」と読み上げない", async () => {
+    addToCartMock.mockResolvedValue({
+      ok: true,
+      data: {
+        cart: EMPTY_CART,
+        notices: [
+          {
+            code: "ITEM_UNAVAILABLE",
+            message: "在庫切れのため追加できませんでした",
+            targetLineId: null,
+          },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    renderPanel(tshirtProduct());
+
+    await user.click(screen.getByRole("button", { name: "カラー ブラック" }));
+    await user.click(screen.getByRole("button", { name: "サイズ M" }));
+    await user.click(screen.getByRole("button", { name: "カートに追加" }));
+
+    expect(await screen.findByText("開いた")).toBeInTheDocument();
+    expect(announcement()).toBe("");
   });
 
   it("失敗したら、画面用の文言（userMessage）を表示する", async () => {

@@ -28,7 +28,8 @@ export function CartContents({ variant }: CartContentsProps) {
       const result = await action();
       if (result.ok) {
         applyCart(result.data.cart, result.data.notices);
-        announce(doneMessage);
+        // 知らせ（数量が調整された等）があるときは完了の文言を言わず、CartNotice の読み上げに任せる
+        announce(result.data.notices.length > 0 ? "" : doneMessage);
       } else {
         setErrorMessage(result.error.userMessage);
       }

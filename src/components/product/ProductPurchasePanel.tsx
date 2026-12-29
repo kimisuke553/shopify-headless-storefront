@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { addToCart } from "@/app/actions/cart";
+import { useCart } from "@/components/cart/CartUiProvider";
 import type { VariantId } from "@/domain/ids";
 import type { Product } from "@/domain/product";
 import type { SubmitState } from "@/domain/result";
@@ -31,8 +32,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const [selection, setSelection] = useState<Selection>(() => initialSelection(product));
   const [isPending, startTransition] = useTransition();
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
-  // Step 6 の確認用：追加できたことを文字で出す（Step 7 でカートドロワーに置き換える）
-  const [addedMessage, setAddedMessage] = useState<string | null>(null);
+  const { applyCart, openCart, announce } = useCart();
 
   const groups = getOptionChoiceGroups(product, selection);
   const addability = toAddability(resolveSelection(product, selection));
@@ -40,20 +40,18 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   function handleSelect(name: string, value: string) {
     setSelection((current) => selectOption(current, name, value));
     setSubmitState({ status: "idle" });
-    setAddedMessage(null);
   }
 
   function handleAdd(variantId: VariantId) {
     setSubmitState({ status: "submitting" });
-    setAddedMessage(null);
     // Server Action の完了を待つ間、isPending が true になる（ボタンを無効にして二重送信を防ぐ）
     startTransition(async () => {
       const result = await addToCart({ variantId });
       if (result.ok) {
         setSubmitState({ status: "idle" });
-        setAddedMessage(
-          `カートに追加しました（カートの中身：${result.data.cart.totalQuantity}点）`,
-        );
+        applyCart(result.data.cart, result.data.notices);
+        announce(`${product.title} をカートに追加しました`);
+        openCart();
       } else {
         setSubmitState({ status: "error", error: result.error });
       }
@@ -68,11 +66,6 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       {submitState.status === "error" ? (
         <p className={styles.error} role="alert">
           {submitState.error.userMessage}
-        </p>
-      ) : null}
-      {addedMessage !== null ? (
-        <p className={styles.added} role="status">
-          {addedMessage}
         </p>
       ) : null}
     </div>

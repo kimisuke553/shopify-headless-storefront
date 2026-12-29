@@ -1,0 +1,32 @@
+.nav {
+  margin-bottom: var(--space-5);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
+.link:hover {
+  border-color: var(--color-text);
+}
+
+/* 選択中は色だけでなく、太字＋塗りでも分かるようにする */
+.link[aria-current="page"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 700;
+}

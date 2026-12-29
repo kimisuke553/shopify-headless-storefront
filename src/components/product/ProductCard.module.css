@@ -1,0 +1,45 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  text-decoration: none;
+}
+
+.card:hover .title {
+  text-decoration: underline;
+}
+
+/* 縦横比を先に決めておくと、画像の読み込みでレイアウトが飛び跳ねない（CLS 対策） */
+.imageFrame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.image {
+  object-fit: cover;
+}
+
+.noImage {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.badge {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+}
+
+.title {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.5;
+}

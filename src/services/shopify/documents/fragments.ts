@@ -43,3 +43,57 @@ export const VARIANT_FIELDS = /* GraphQL */ `
     }
   }
 `;
+
+/** カート：画面に出す行の情報＋サーバーだけで使う id と checkoutUrl */
+export const CART_FIELDS = /* GraphQL */ `
+  fragment CartFields on Cart {
+    id
+    checkoutUrl
+    totalQuantity
+    cost {
+      subtotalAmount {
+        amount
+        currencyCode
+      }
+      totalAmount {
+        amount
+        currencyCode
+      }
+    }
+    lines(first: 100) {
+      nodes {
+        id
+        quantity
+        cost {
+          amountPerQuantity {
+            amount
+            currencyCode
+          }
+          subtotalAmount {
+            amount
+            currencyCode
+          }
+        }
+        merchandise {
+          ... on ProductVariant {
+            id
+            title
+            availableForSale
+            selectedOptions {
+              name
+              value
+            }
+            image {
+              url
+              altText
+            }
+            product {
+              handle
+              title
+            }
+          }
+        }
+      }
+    }
+  }
+`;

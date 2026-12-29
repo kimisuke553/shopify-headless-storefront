@@ -87,6 +87,70 @@ export const collectionProductsDataSchema = z.object({
     .nullable(),
 });
 
+// ---- カート ----
+
+/** fragment CartFields の lines.nodes の1行。merchandise は ProductVariant だけを使う */
+export const rawCartLineSchema = z.object({
+  id: z.string(),
+  quantity: z.number().int(),
+  cost: z.object({
+    amountPerQuantity: rawMoneySchema,
+    subtotalAmount: rawMoneySchema,
+  }),
+  merchandise: z.object({
+    id: z.string(),
+    title: z.string(),
+    availableForSale: z.boolean(),
+    selectedOptions: z.array(rawSelectedOptionSchema),
+    image: rawImageSchema.nullable(),
+    product: z.object({ handle: z.string(), title: z.string() }),
+  }),
+});
+
+/** fragment CartFields。id（?key= を含む）と checkoutUrl はサーバーの中だけで使う */
+export const rawCartSchema = z.object({
+  id: z.string(),
+  checkoutUrl: z.string(),
+  totalQuantity: z.number().int(),
+  cost: z.object({
+    subtotalAmount: rawMoneySchema,
+    totalAmount: rawMoneySchema,
+  }),
+  lines: z.object({ nodes: z.array(rawCartLineSchema) }),
+});
+
+/** 操作が適用されなかった理由（CartUserError） */
+const rawCartUserErrorSchema = z.object({
+  field: z.array(z.string()).nullable(),
+  message: z.string(),
+  code: z.string().nullable(),
+});
+
+/** 操作は成功したが、在庫などの都合で自動調整されたことの知らせ（CartWarning） */
+export const rawCartWarningSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  target: z.string(),
+});
+
+/** cartCreate / cartLines* の返り値（payload）は同じ形 */
+export const rawCartMutationPayloadSchema = z.object({
+  cart: rawCartSchema.nullable(),
+  userErrors: z.array(rawCartUserErrorSchema),
+  warnings: z.array(rawCartWarningSchema),
+});
+
+/** query Cart（失効・存在しない ID なら cart は null） */
+export const cartDataSchema = z.object({ cart: rawCartSchema.nullable() });
+export const cartCreateDataSchema = z.object({ cartCreate: rawCartMutationPayloadSchema });
+export const cartLinesAddDataSchema = z.object({ cartLinesAdd: rawCartMutationPayloadSchema });
+export const cartLinesUpdateDataSchema = z.object({
+  cartLinesUpdate: rawCartMutationPayloadSchema,
+});
+export const cartLinesRemoveDataSchema = z.object({
+  cartLinesRemove: rawCartMutationPayloadSchema,
+});
+
 export type RawMoney = z.infer<typeof rawMoneySchema>;
 export type RawImage = z.infer<typeof rawImageSchema>;
 export type RawProductCard = z.infer<typeof rawProductCardSchema>;
@@ -95,3 +159,7 @@ export type RawProduct = z.infer<typeof rawProductSchema>;
 export type ProductsData = z.infer<typeof productsDataSchema>;
 export type ProductByHandleData = z.infer<typeof productByHandleDataSchema>;
 export type CollectionProductsData = z.infer<typeof collectionProductsDataSchema>;
+export type RawCartLine = z.infer<typeof rawCartLineSchema>;
+export type RawCart = z.infer<typeof rawCartSchema>;
+export type RawCartWarning = z.infer<typeof rawCartWarningSchema>;
+export type RawCartMutationPayload = z.infer<typeof rawCartMutationPayloadSchema>;

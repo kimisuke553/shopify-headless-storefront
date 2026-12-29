@@ -3,7 +3,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addToCart } from "@/app/actions/cart";
+import { CartUiProvider } from "@/components/cart/CartUiProvider";
+import { CartButton } from "@/components/layout/CartButton";
 import { EMPTY_CART } from "@/domain/cart";
+import type { Product } from "@/domain/product";
 import { capProduct, tshirtProduct } from "@/test/products";
 import { ProductPurchasePanel } from "./ProductPurchasePanel";
 
@@ -17,17 +20,27 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+/** 本番と同じく、CartUiProvider の内側に置いて描く（ヘッダーのカートボタンも一緒に） */
+function renderPanel(product: Product) {
+  render(
+    <CartUiProvider initialCart={EMPTY_CART}>
+      <CartButton />
+      <ProductPurchasePanel product={product} />
+    </CartUiProvider>,
+  );
+}
+
 describe("ProductPurchasePanel（Tシャツ：ホワイト/Mだけ在庫0）", () => {
   it("最初は「カラーとサイズを選んでください」と出て、追加ボタンは無効", () => {
-    render(<ProductPurchasePanel product={tshirtProduct()} />);
+    renderPanel(tshirtProduct());
 
-    expect(screen.getByRole("status")).toHaveTextContent("カラーとサイズを選んでください");
+    expect(screen.getByText("カラーとサイズを選んでください")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "カートに追加" })).toBeDisabled();
   });
 
   it("ホワイトを選ぶと、M のボタンに「在庫なし」が文字と読み上げで付く（押せるまま）", async () => {
     const user = userEvent.setup();
-    render(<ProductPurchasePanel product={tshirtProduct()} />);
+    renderPanel(tshirtProduct());
 
     await user.click(screen.getByRole("button", { name: "カラー ホワイト" }));
 
@@ -39,7 +52,7 @@ describe("ProductPurchasePanel（Tシャツ：ホワイト/Mだけ在庫0）", (
 
   it("ホワイト＋M を選ぶと「この組み合わせは在庫切れです」、追加ボタンは無効", async () => {
     const user = userEvent.setup();
-    render(<ProductPurchasePanel product={tshirtProduct()} />);
+    renderPanel(tshirtProduct());
 
     await user.click(screen.getByRole("button", { name: "カラー ホワイト" }));
     await user.click(screen.getByRole("button", { name: "サイズ M 在庫なし" }));
@@ -48,28 +61,29 @@ describe("ProductPurchasePanel（Tシャツ：ホワイト/Mだけ在庫0）", (
       "aria-pressed",
       "true",
     );
-    expect(screen.getByRole("status")).toHaveTextContent("この組み合わせは在庫切れです");
+    expect(screen.getByText("この組み合わせは在庫切れです")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "カートに追加" })).toBeDisabled();
   });
 
   it("在庫のある組み合わせ（ブラック＋M）を選ぶと、追加ボタンが有効になる", async () => {
     const user = userEvent.setup();
-    render(<ProductPurchasePanel product={tshirtProduct()} />);
+    renderPanel(tshirtProduct());
 
     await user.click(screen.getByRole("button", { name: "カラー ブラック" }));
     await user.click(screen.getByRole("button", { name: "サイズ M" }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("在庫あり");
+    expect(screen.getByText("在庫あり")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "カートに追加" })).toBeEnabled();
   });
 
-  it("カートに追加を押すと、選んだバリエーションの ID だけを Server Action に渡す", async () => {
+  it("追加すると、選んだバリエーションの ID だけを渡し、返ってきたカートでバッジが増える", async () => {
     addToCartMock.mockResolvedValue({
       ok: true,
       data: { cart: { ...EMPTY_CART, totalQuantity: 1 }, notices: [] },
     });
     const user = userEvent.setup();
-    render(<ProductPurchasePanel product={tshirtProduct()} />);
+    renderPanel(tshirtProduct());
+    expect(screen.getByRole("button", { name: "カートを開く（0点）" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "カラー ブラック" }));
     await user.click(screen.getByRole("button", { name: "サイズ M" }));
@@ -78,9 +92,7 @@ describe("ProductPurchasePanel（Tシャツ：ホワイト/Mだけ在庫0）", (
     expect(addToCartMock).toHaveBeenCalledWith({
       variantId: "gid://shopify/ProductVariant/9101000000005",
     });
-    expect(
-      await screen.findByText("カートに追加しました（カートの中身：1点）"),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "カートを開く（1点）" })).toBeInTheDocument();
   });
 
   it("失敗したら、画面用の文言（userMessage）を表示する", async () => {
@@ -89,7 +101,7 @@ describe("ProductPurchasePanel（Tシャツ：ホワイト/Mだけ在庫0）", (
       error: { code: "THROTTLED", userMessage: "ただいま混み合っています。" },
     });
     const user = userEvent.setup();
-    render(<ProductPurchasePanel product={tshirtProduct()} />);
+    renderPanel(tshirtProduct());
 
     await user.click(screen.getByRole("button", { name: "カラー ブラック" }));
     await user.click(screen.getByRole("button", { name: "サイズ S" }));
@@ -102,13 +114,13 @@ describe("ProductPurchasePanel（Tシャツ：ホワイト/Mだけ在庫0）", (
 describe("ProductPurchasePanel（キャップ：サイズは ONE SIZE だけ）", () => {
   it("ONE SIZE は最初から選択済みで、カラーを選ぶだけで追加できる", async () => {
     const user = userEvent.setup();
-    render(<ProductPurchasePanel product={capProduct()} />);
+    renderPanel(capProduct());
 
     expect(screen.getByRole("button", { name: "サイズ ONE SIZE" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(screen.getByRole("status")).toHaveTextContent("カラーを選んでください");
+    expect(screen.getByText("カラーを選んでください")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "カラー ベージュ" }));
 

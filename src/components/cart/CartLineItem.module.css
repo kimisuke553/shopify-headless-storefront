@@ -37,6 +37,13 @@
   font-weight: 700;
 }
 
+/* 見た目の位置を変えずに、タップできる高さを 44px 以上に広げる */
+.title a {
+  display: inline-block;
+  margin-block: -12px;
+  padding-block: 12px;
+}
+
 .options,
 .unitPrice {
   color: var(--color-text-muted);

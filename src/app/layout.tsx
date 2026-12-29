@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { unstable_rethrow } from "next/navigation";
 import type { ReactNode } from "react";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { CartUiProvider } from "@/components/cart/CartUiProvider";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { EMPTY_CART, type Cart } from "@/domain/cart";
+import { toAppError } from "@/server/app-error";
+import { getCart } from "@/server/cart";
 import "./globals.css";
 
 // next/font はビルド時にフォントを取り込み、自前のサーバーから配信する（外部への読み込みが増えない）
@@ -24,18 +30,41 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+/**
+ * ヘッダーのバッジ用にカートを読む。
+ * ルートレイアウトで起きた例外は error.tsx では受け止められない（error.tsx 自体がこの layout の内側にある）。
+ * カートが読めなくてもサイト全体を止めないよう、ここで受け止めて空のカートで表示する。
+ */
+async function loadInitialCart(): Promise<Cart> {
+  try {
+    return await getCart();
+  } catch (error) {
+    // cookies() などは「このページは動的に描く」と Next.js に知らせるために内部の例外を投げる。
+    // それまで握りつぶすと Next.js が正しく動かないので、Next.js の内部の例外だけは投げ直す
+    unstable_rethrow(error);
+    toAppError(error, "layout:getCart");
+    return EMPTY_CART;
+  }
+}
+
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const initialCart = await loadInitialCart();
+
   return (
     <html lang="ja" className={inter.variable}>
       <body>
-        <a href="#main" className="skip-link">
-          本文へスキップ
-        </a>
-        <Header />
-        <main id="main" className="site-main">
-          {children}
-        </main>
-        <Footer />
+        {/* children（各ページ）は「スロット」として渡すので、ページの中身はサーバーのまま描かれる */}
+        <CartUiProvider initialCart={initialCart}>
+          <a href="#main" className="skip-link">
+            本文へスキップ
+          </a>
+          <Header />
+          <main id="main" className="site-main">
+            {children}
+          </main>
+          <Footer />
+          <CartDrawer />
+        </CartUiProvider>
       </body>
     </html>
   );

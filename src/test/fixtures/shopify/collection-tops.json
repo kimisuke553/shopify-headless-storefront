@@ -1,0 +1,59 @@
+{
+  "data": {
+    "collection": {
+      "title": "トップス",
+      "products": {
+        "nodes": [
+          {
+            "id": "gid://shopify/Product/9001000000001",
+            "handle": "organic-cotton-tee",
+            "title": "オーガニックコットン Tシャツ",
+            "availableForSale": true,
+            "featuredImage": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/tee-white.jpg?v=1734567890",
+              "altText": "オーガニックコットン Tシャツ ホワイト"
+            },
+            "priceRange": {
+              "minVariantPrice": {
+                "amount": "3800.0",
+                "currencyCode": "JPY"
+              }
+            }
+          },
+          {
+            "id": "gid://shopify/Product/9001000000002",
+            "handle": "heavyweight-sweatshirt",
+            "title": "ヘビーウェイト スウェット",
+            "availableForSale": true,
+            "featuredImage": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/sweat-gray.jpg?v=1734567890",
+              "altText": null
+            },
+            "priceRange": {
+              "minVariantPrice": {
+                "amount": "7800.0",
+                "currencyCode": "JPY"
+              }
+            }
+          },
+          {
+            "id": "gid://shopify/Product/9001000000003",
+            "handle": "linen-shirt",
+            "title": "リネン シャツ",
+            "availableForSale": true,
+            "featuredImage": {
+              "url": "https://cdn.shopify.com/s/files/1/0912/3456/7890/files/linen-white.jpg?v=1734567890",
+              "altText": null
+            },
+            "priceRange": {
+              "minVariantPrice": {
+                "amount": "8800.0",
+                "currencyCode": "JPY"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import collectionTops from "./collection-tops.json";
 import productCap from "./product-cap.json";
 import productTote from "./product-tote.json";
 import productTshirt from "./product-tshirt.json";
@@ -13,4 +14,5 @@ export const fixtures = {
   productTote: () => structuredClone(productTote),
   productCap: () => structuredClone(productCap),
   products: () => structuredClone(products),
+  collectionTops: () => structuredClone(collectionTops),
 };

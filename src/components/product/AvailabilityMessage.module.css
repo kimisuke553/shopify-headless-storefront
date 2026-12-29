@@ -1,0 +1,16 @@
+.message {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.available {
+  color: var(--color-text);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.unavailable {
+  color: var(--color-danger);
+}

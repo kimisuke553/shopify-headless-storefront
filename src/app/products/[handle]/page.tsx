@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDescription } from "@/components/product/ProductDescription";
 import { ProductGallery } from "@/components/product/ProductGallery";
+import { ProductPurchasePanel } from "@/components/product/ProductPurchasePanel";
 import { Badge } from "@/components/ui/Badge";
 import { Price } from "@/components/ui/Price";
 import { formatMoney } from "@/domain/money";
@@ -57,6 +58,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <Price money={product.price} size="lg" />
           {soldOut ? <Badge tone="inverse">SOLD OUT</Badge> : null}
         </div>
+
+        {/* ここから先がクライアント境界。Product（ドメイン型）だけを props で渡す */}
+        <ProductPurchasePanel product={product} />
 
         <section aria-labelledby="description-heading" className={styles.description}>
           <h2 id="description-heading" className={styles.sectionTitle}>

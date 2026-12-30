@@ -10,11 +10,16 @@ import styles from "./page.module.css";
 /** トップに出す商品の最大件数（RANKING 5件＋ITEMS の残り） */
 const HOME_PRODUCT_LIMIT = 8;
 
+/** ヒーロー帯の商品を探す範囲。商品が増えても見つかるよう、一覧ページと同じ件数を取る */
+const HERO_PRODUCT_LIMIT = 24;
+
 /** S-01 トップ：ヒーロー帯・カテゴリ導線・RANKING・ITEMS・ABOUT */
 export default function HomePage() {
   return (
     <div className={styles.page}>
-      <HeroCarousel />
+      <Suspense fallback={<HeroCarousel products={null} />}>
+        <Hero />
+      </Suspense>
 
       <section aria-labelledby="category-heading">
         <h2 id="category-heading" className={styles.categoriesHeading}>
@@ -46,6 +51,13 @@ export default function HomePage() {
       </section>
     </div>
   );
+}
+
+/** 商品を取得してヒーロー帯を描く部分。失敗してもサンプル画像で表示を続ける */
+async function Hero() {
+  await connection();
+  const state = await getRecommendedProducts(HERO_PRODUCT_LIMIT);
+  return <HeroCarousel products={state.status === "success" ? state.data : []} />;
 }
 
 /** 商品を取得して RANKING と ITEMS を描く部分（非同期の Server Component） */

@@ -10,6 +10,10 @@
   border-radius: var(--radius-sm);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .button:disabled {
@@ -22,8 +26,10 @@
   color: var(--color-bg);
 }
 
+/* ホバーでイエローに切り替え、文字は黒（白背景にイエロー文字は使わない） */
 .primary:hover:not(:disabled) {
-  background: #44403c;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
 }
 
 .secondary {
@@ -38,4 +44,5 @@
 
 .fullWidth {
   width: 100%;
+  min-height: 52px;
 }

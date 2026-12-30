@@ -1,36 +1,23 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import {
-  RecommendedProducts,
-  RecommendedProductsSkeleton,
-} from "@/components/product/RecommendedProducts";
+import { HomeCatalogSections, HomeCatalogSkeleton } from "@/components/product/HomeCatalogSections";
+import { HeroCarousel } from "@/components/product/HeroCarousel";
 import { CATEGORY_LABELS, CATEGORY_SLUGS } from "@/domain/category";
 import { getRecommendedProducts } from "@/server/catalog";
 import styles from "./page.module.css";
 
-const RECOMMENDED_LIMIT = 4;
+/** トップに出す商品の最大件数（RANKING 5件＋ITEMS の残り） */
+const HOME_PRODUCT_LIMIT = 8;
 
-/** S-01 トップ：ヒーロー・カテゴリ導線・おすすめ商品 */
+/** S-01 トップ：ヒーロー帯・カテゴリ導線・RANKING・ITEMS・ABOUT */
 export default function HomePage() {
   return (
     <div className={styles.page}>
-      <section className={styles.hero} aria-labelledby="hero-heading">
-        <h1 id="hero-heading" className={styles.heroTitle}>
-          MONO &amp; CO.
-        </h1>
-        <p className={styles.heroLead}>
-          毎日に、ちょうどいい定番を。
-          <br />
-          ユニセックスで長く使える服と雑貨のお店です。
-        </p>
-        <Link href="/products" className={styles.heroLink}>
-          商品を見る
-        </Link>
-      </section>
+      <HeroCarousel />
 
       <section aria-labelledby="category-heading">
-        <h2 id="category-heading" className={styles.sectionTitle}>
+        <h2 id="category-heading" className={styles.categoriesHeading}>
           カテゴリから探す
         </h2>
         <ul role="list" className={styles.categories}>
@@ -44,23 +31,27 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <section aria-labelledby="recommended-heading">
-        <h2 id="recommended-heading" className={styles.sectionTitle}>
-          おすすめ商品
+      <Suspense fallback={<HomeCatalogSkeleton />}>
+        <HomeCatalog />
+      </Suspense>
+
+      <section id="about" aria-labelledby="about-heading" className={styles.about}>
+        <h2 id="about-heading" className={styles.sectionTitle}>
+          ABOUT
         </h2>
-        {/* おすすめの取得を待つ間も、上のヒーローとカテゴリは先に表示される */}
-        <Suspense fallback={<RecommendedProductsSkeleton />}>
-          <RecommendedSection />
-        </Suspense>
+        <p className={styles.aboutText}>
+          MONO &amp; CO. は「毎日に、ちょうどいい定番を」を掲げた、架空のセレクトショップです。
+          このサイトはポートフォリオ用のデモで、商品はすべてテスト商品のため購入・決済はできません。
+        </p>
       </section>
     </div>
   );
 }
 
-/** おすすめを取得して描く部分（非同期の Server Component） */
-async function RecommendedSection() {
+/** 商品を取得して RANKING と ITEMS を描く部分（非同期の Server Component） */
+async function HomeCatalog() {
   // ビルド時ではなく、リクエストが来たときに取得する（ビルドで Shopify を呼ばない）
   await connection();
-  const state = await getRecommendedProducts(RECOMMENDED_LIMIT);
-  return <RecommendedProducts state={state} />;
+  const state = await getRecommendedProducts(HOME_PRODUCT_LIMIT);
+  return <HomeCatalogSections state={state} />;
 }

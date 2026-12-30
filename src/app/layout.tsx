@@ -6,6 +6,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CartUiProvider } from "@/components/cart/CartUiProvider";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { NoticeBar } from "@/components/layout/NoticeBar";
 import { EMPTY_CART, type Cart } from "@/domain/cart";
 import { toAppError } from "@/server/app-error";
 import { getCart } from "@/server/cart";
@@ -20,6 +21,11 @@ export const metadata: Metadata = {
     template: "%s | MONO & CO.",
   },
   description: "ミニマルでユニセックスなアパレルと雑貨のお店（学習用のヘッドレスEC）",
+  // ポートフォリオ用のデモなので、検索エンジンには登録させない
+  robots: {
+    index: false,
+    follow: false,
+  },
   openGraph: {
     siteName: "MONO & CO.",
     locale: "ja_JP",
@@ -58,6 +64,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <a href="#main" className="skip-link">
             本文へスキップ
           </a>
+          <NoticeBar />
           <Header />
           <main id="main" className="site-main">
             {children}

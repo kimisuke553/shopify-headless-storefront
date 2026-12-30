@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Price } from "@/components/ui/Price";
 import { formatMoney } from "@/domain/money";
 import { isSoldOut } from "@/domain/product";
+import { resolveProductImages } from "@/domain/product-image";
 import { getProduct } from "@/server/catalog";
 import styles from "./page.module.css";
 
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (product === null) notFound();
 
   const description = `${product.title}（${formatMoney(product.price)}・税込）。MONO & CO. のオンラインストア。`;
-  const image = product.images[0];
+  // Shopify に画像が無い商品は、handle 対応のサンプル画像を OGP にも使う
+  const image = resolveProductImages(product)[0];
   return {
     title: product.title,
     description,
@@ -47,10 +49,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (product === null) notFound();
 
   const soldOut = isSoldOut(product);
+  // Shopify の画像を優先し、空のときだけ handle 対応のサンプル画像を表示する
+  const images = resolveProductImages(product);
 
   return (
     <div className={styles.layout}>
-      <ProductGallery images={product.images} title={product.title} />
+      <ProductGallery images={images} title={product.title} />
 
       <div className={styles.info}>
         <h1 className={styles.title}>{product.title}</h1>

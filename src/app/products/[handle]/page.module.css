@@ -11,6 +11,7 @@
 
 .title {
   font-size: var(--font-size-xl);
+  font-weight: 700;
   line-height: 1.4;
 }
 
@@ -35,5 +36,11 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-7);
     align-items: start;
+  }
+
+  /* 右の情報欄はスクロールしても付いてくる（ヒーロー・ナビの高さぶん下げる） */
+  .info {
+    position: sticky;
+    top: 128px;
   }
 }

@@ -35,8 +35,8 @@ export function FeatureGrid({
 export function FeatureGridSkeleton() {
   return (
     <div className={styles.grid} role="status" aria-label="特集を読み込んでいます">
-      <Skeleton aspectRatio="1 / 1" />
-      <Skeleton aspectRatio="1 / 1" />
+      <Skeleton aspectRatio="10 / 9" />
+      <Skeleton aspectRatio="10 / 9" />
     </div>
   );
 }

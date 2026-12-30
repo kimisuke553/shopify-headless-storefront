@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { CategorySlug } from "@/domain/category";
+import { COLLECTION_HANDLES, type CategorySlug } from "@/domain/category";
 import type { Product, ProductSummary } from "@/domain/product";
 import type { FetchState } from "@/domain/result";
 import { mapCollectionProducts } from "@/mappers/collection";
@@ -46,25 +46,25 @@ export async function getProducts(): Promise<ProductSummary[]> {
   return products;
 }
 
-/** カテゴリ別の商品。コレクションが存在しなければ null（ページで 404 にする） */
+/** カテゴリ別の商品。候補の handle のコレクションがどれも存在しなければ null（ページで 404 にする） */
 export async function getProductsByCategory(slug: CategorySlug): Promise<ProductSummary[] | null> {
-  const data = await graphqlFetch({
-    operationName: "CollectionProducts",
-    document: COLLECTION_PRODUCTS,
-    variables: { handle: slug, first: PRODUCT_LIST_LIMIT },
-    schema: collectionProductsDataSchema,
-    cache: {
-      kind: "revalidate",
-      seconds: LIST_REVALIDATE_SECONDS,
-      tags: ["products", `collection:${slug}`],
-    },
-    retryOnThrottle: true,
-  });
-  if (data.collection === null) {
-    logServerWarning("getProductsByCategory", `コレクション "${slug}" が見つかりません。`);
-    return null;
+  for (const handle of COLLECTION_HANDLES[slug]) {
+    const data = await graphqlFetch({
+      operationName: "CollectionProducts",
+      document: COLLECTION_PRODUCTS,
+      variables: { handle, first: PRODUCT_LIST_LIMIT },
+      schema: collectionProductsDataSchema,
+      cache: {
+        kind: "revalidate",
+        seconds: LIST_REVALIDATE_SECONDS,
+        tags: ["products", `collection:${slug}`],
+      },
+      retryOnThrottle: true,
+    });
+    if (data.collection !== null) return mapCollectionProducts(data.collection);
   }
-  return mapCollectionProducts(data.collection);
+  logServerWarning("getProductsByCategory", `コレクション "${slug}" が見つかりません。`);
+  return null;
 }
 
 /**

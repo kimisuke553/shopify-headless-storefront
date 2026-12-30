@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { COLLECTION_HANDLES } from "@/domain/category";
 import { graphqlFetch, type GraphqlRequest } from "@/services/shopify/client";
 import { ShopifyRequestError } from "@/services/shopify/errors";
 import { fixtures } from "@/test/fixtures/shopify/load";
@@ -61,8 +62,21 @@ describe("getProductsByCategory", () => {
     ]);
   });
 
-  it("コレクションが無ければ null（ページで 404）", async () => {
+  it("slug と同じ handle のコレクションが無ければ、日本語の handle でも探す", async () => {
     respondWith({ data: { collection: null } });
+    respondWith(fixtures.collectionTops());
+
+    await expect(getProductsByCategory("tops")).resolves.toHaveLength(3);
+    expect(graphqlFetchMock.mock.calls.map(([request]) => request.variables)).toEqual([
+      expect.objectContaining({ handle: "tops" }),
+      expect.objectContaining({ handle: "トップス" }),
+    ]);
+  });
+
+  it("どの handle のコレクションも無ければ null（ページで 404）", async () => {
+    for (let i = 0; i < COLLECTION_HANDLES.goods.length; i++) {
+      respondWith({ data: { collection: null } });
+    }
     await expect(getProductsByCategory("goods")).resolves.toBeNull();
   });
 });

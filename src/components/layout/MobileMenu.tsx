@@ -14,6 +14,7 @@ const LINKS = [
     label: slug.toUpperCase(),
     description: CATEGORY_LABELS[slug],
   })),
+  { href: "/features", label: "FEATURES", description: "特集" },
   { href: "/#about", label: "ABOUT", description: "このサイトについて" },
 ];
 

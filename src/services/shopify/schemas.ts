@@ -65,6 +65,22 @@ export const rawProductSchema = z.object({
   variants: z.object({ nodes: z.array(rawVariantSchema) }),
 });
 
+// ---- 特集（コレクション） ----
+
+/** query FeatureCollections の nodes の1件。products は画像の代わり用に先頭の1点だけ */
+export const rawFeatureSummarySchema = z.object({
+  handle: z.string(),
+  title: z.string(),
+  description: z.string(),
+  image: rawImageSchema.nullable(),
+  products: z.object({ nodes: z.array(rawProductCardSchema) }),
+});
+
+/** query FeatureByHandle の collection */
+export const rawFeatureSchema = rawFeatureSummarySchema.extend({
+  descriptionHtml: z.string(),
+});
+
 // ---- オペレーションごとの data ----
 
 /** query Products */
@@ -85,6 +101,16 @@ export const collectionProductsDataSchema = z.object({
       products: z.object({ nodes: z.array(rawProductCardSchema) }),
     })
     .nullable(),
+});
+
+/** query FeatureCollections（特集以外のコレクションも含む） */
+export const featureCollectionsDataSchema = z.object({
+  collections: z.object({ nodes: z.array(rawFeatureSummarySchema) }),
+});
+
+/** query FeatureByHandle（存在しない handle なら collection は null） */
+export const featureByHandleDataSchema = z.object({
+  collection: rawFeatureSchema.nullable(),
 });
 
 // ---- カート ----
@@ -156,6 +182,8 @@ export type RawImage = z.infer<typeof rawImageSchema>;
 export type RawProductCard = z.infer<typeof rawProductCardSchema>;
 export type RawVariant = z.infer<typeof rawVariantSchema>;
 export type RawProduct = z.infer<typeof rawProductSchema>;
+export type RawFeatureSummary = z.infer<typeof rawFeatureSummarySchema>;
+export type RawFeature = z.infer<typeof rawFeatureSchema>;
 export type ProductsData = z.infer<typeof productsDataSchema>;
 export type ProductByHandleData = z.infer<typeof productByHandleDataSchema>;
 export type CollectionProductsData = z.infer<typeof collectionProductsDataSchema>;

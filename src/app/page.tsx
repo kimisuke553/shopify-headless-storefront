@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { FeaturesSection } from "@/components/feature/FeaturesSection";
 import { HomeCatalogSections, HomeCatalogSkeleton } from "@/components/product/HomeCatalogSections";
 import { HeroCarousel } from "@/components/product/HeroCarousel";
 import { CATEGORY_LABELS, CATEGORY_SLUGS } from "@/domain/category";
 import { getRecommendedProducts } from "@/server/catalog";
+import { getHomeFeatures } from "@/server/feature";
 import styles from "./page.module.css";
 
 /** トップに出す商品の最大件数（RANKING 5件＋ITEMS の残り） */
@@ -13,7 +15,7 @@ const HOME_PRODUCT_LIMIT = 8;
 /** ヒーロー帯の商品を探す範囲。商品が増えても見つかるよう、一覧ページと同じ件数を取る */
 const HERO_PRODUCT_LIMIT = 24;
 
-/** S-01 トップ：ヒーロー帯・カテゴリ導線・RANKING・ITEMS・ABOUT */
+/** S-01 トップ：ヒーロー帯・カテゴリ導線・FEATURES・RANKING・ITEMS・ABOUT */
 export default function HomePage() {
   return (
     <div className={styles.page}>
@@ -36,7 +38,9 @@ export default function HomePage() {
         </ul>
       </section>
 
+      {/* FEATURES は0件なら出さない。後から割り込んで画面がずれないよう、RANKING と同じ Suspense で同時に出す */}
       <Suspense fallback={<HomeCatalogSkeleton />}>
+        <HomeFeatures />
         <HomeCatalog />
       </Suspense>
 
@@ -58,6 +62,13 @@ async function Hero() {
   await connection();
   const state = await getRecommendedProducts(HERO_PRODUCT_LIMIT);
   return <HeroCarousel products={state.status === "success" ? state.data : []} />;
+}
+
+/** 特集を取得して FEATURES を描く部分。0件のときも取得に失敗したときも、セクションごと出さない */
+async function HomeFeatures() {
+  await connection();
+  const state = await getHomeFeatures();
+  return <FeaturesSection features={state.status === "success" ? state.data : []} />;
 }
 
 /** 商品を取得して RANKING と ITEMS を描く部分（非同期の Server Component） */

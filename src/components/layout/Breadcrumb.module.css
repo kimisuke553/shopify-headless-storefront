@@ -1,0 +1,34 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 区切り。2つ目の「/ ""」は、読み上げ用の代わりの文字を空にする指定 */
+.item + .item::before {
+  content: "/";
+  content: "/" / "";
+  margin: 0 var(--space-2);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

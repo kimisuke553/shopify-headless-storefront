@@ -9,6 +9,7 @@ const LINKS = [
     href: `/products?category=${slug}`,
     label: slug.toUpperCase(),
   })),
+  { href: "/features", label: "FEATURES" },
   { href: "/#about", label: "ABOUT" },
 ];
 

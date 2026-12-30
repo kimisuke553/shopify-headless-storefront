@@ -57,7 +57,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const initialCart = await loadInitialCart();
 
   return (
-    <html lang="ja" className={inter.variable}>
+    // data-scroll-behavior：ページ移動のときだけ Next.js に scroll-behavior: smooth を切らせる。
+    // 無いと先頭へ戻る動きが途中で打ち切られ、移動先のページがヘッダーに隠れた位置から始まる
+    <html lang="ja" className={inter.variable} data-scroll-behavior="smooth">
       <body>
         {/* children（各ページ）は「スロット」として渡すので、ページの中身はサーバーのまま描かれる */}
         <CartUiProvider initialCart={initialCart}>

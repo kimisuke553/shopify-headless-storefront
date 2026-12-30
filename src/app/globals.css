@@ -53,6 +53,18 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /*
+   * 上に張り付くヘッダーに隠れる範囲をブラウザと Next.js に伝える。
+   * Next.js は移動先の先頭がこの範囲より下に見えていれば「スクロール不要」と判断するので、
+   * お知らせバー＋ヘッダー＋本文の上余白の合計以上にして、ページ移動では必ず先頭へ戻す
+   */
+  scroll-padding-top: 144px;
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 176px;
+  }
 }
 
 /* ページ内リンク（/#about など）はなめらかに動かす。動きを抑える設定のときは動かさない */

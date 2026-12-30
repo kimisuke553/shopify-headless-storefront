@@ -4,8 +4,8 @@ import { CartView } from "@/components/cart/CartView";
 export const metadata: Metadata = {
   title: "カート",
   description: "カートに入れた商品の確認と、購入手続きへの移動",
-  // 人ごとに中身が違うページなので、検索結果には出さない
-  robots: { index: false },
+  // 人ごとに中身が違うページなので、検索結果には出さない（ルートの noindex 設定を引き継ぐ）
+  robots: { index: false, follow: false },
 };
 
 /**

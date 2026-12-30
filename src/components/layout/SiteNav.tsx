@@ -1,21 +1,26 @@
 import Link from "next/link";
-import { CATEGORY_LABELS, CATEGORY_SLUGS } from "@/domain/category";
+import { CATEGORY_SLUGS } from "@/domain/category";
 import styles from "./SiteNav.module.css";
 
-/** 商品一覧とカテゴリへのナビ。どこにいるかの表示は一覧ページの CategoryFilter が担う */
+/** PC 用のテキストナビ（ヘッダーの下段）。スマホでは MobileMenu が同じ行き先を出す */
+const LINKS = [
+  { href: "/", label: "HOME" },
+  ...CATEGORY_SLUGS.map((slug) => ({
+    href: `/products?category=${slug}`,
+    label: slug.toUpperCase(),
+  })),
+  { href: "/#about", label: "ABOUT" },
+];
+
+/** 表示名の日本語は読み上げ用に補う（TOPS → トップス など）は各ページの見出しが担う */
 export function SiteNav() {
   return (
     <nav aria-label="メイン" className={styles.nav}>
       <ul role="list" className={styles.list}>
-        <li>
-          <Link href="/products" className={styles.link}>
-            すべての商品
-          </Link>
-        </li>
-        {CATEGORY_SLUGS.map((slug) => (
-          <li key={slug}>
-            <Link href={`/products?category=${slug}`} className={styles.link}>
-              {CATEGORY_LABELS[slug]}
+        {LINKS.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className={styles.link}>
+              {link.label}
             </Link>
           </li>
         ))}

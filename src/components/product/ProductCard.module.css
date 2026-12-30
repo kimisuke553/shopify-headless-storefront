@@ -8,6 +8,9 @@
 
 .card:hover .title {
   text-decoration: underline;
+  text-decoration-color: var(--color-accent-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 /* 縦横比を先に決めておくと、画像の読み込みでレイアウトが飛び跳ねない（CLS 対策） */
@@ -15,12 +18,17 @@
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
 }
 
 .image {
   object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.card:hover .image {
+  transform: scale(1.03);
 }
 
 .noImage {
@@ -37,9 +45,53 @@
   left: var(--space-2);
 }
 
+/* ランキングの丸番号。1位だけイエロー背景＋黒文字、2位以降は濃いグレー背景＋白文字 */
+.rank {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: #555550;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.rankFirst {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+/* 商品名は2行まで（高さをそろえて価格の行をそろえる） */
 .title {
+  display: -webkit-box;
+  min-height: 3em;
   margin-top: var(--space-2);
-  font-size: var(--font-size-md);
+  overflow: hidden;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* 価格は1行のまま。数字は等幅にして型番・金額の途中改行を防ぐ */
+.priceRow {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover .image {
+    transform: none;
+  }
 }

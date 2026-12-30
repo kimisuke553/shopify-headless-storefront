@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CartLine } from "@/domain/cart";
+import { resolveProductImage } from "@/domain/product-image";
 import { Price } from "@/components/ui/Price";
 import { QuantityStepper } from "./QuantityStepper";
 import { RemoveLineButton } from "./RemoveLineButton";
@@ -25,17 +26,17 @@ export function CartLineItem({
   onNavigate,
 }: CartLineItemProps) {
   const label = `${line.title} ${line.variantTitle}`;
+  // Shopify の画像を優先し、無いときだけ商品 handle 対応のサンプル画像を使う
+  const image = resolveProductImage({
+    handle: line.productHandle ?? "",
+    title: line.title,
+    image: line.image,
+  });
   return (
     <li className={styles.line}>
       <div className={styles.imageFrame}>
-        {line.image ? (
-          <Image
-            src={line.image.url}
-            alt={line.image.alt}
-            fill
-            sizes="80px"
-            className={styles.image}
-          />
+        {image ? (
+          <Image src={image.url} alt={image.alt} fill sizes="80px" className={styles.image} />
         ) : (
           <span className={styles.noImage}>画像なし</span>
         )}

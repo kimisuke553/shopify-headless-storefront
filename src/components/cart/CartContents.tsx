@@ -83,6 +83,7 @@ export function CartContents({ variant }: CartContentsProps) {
       <p className={styles.note}>送料・決済方法は購入手続きの画面で確認できます。</p>
 
       <CheckoutButton disabled={isPending} />
+      <p className={styles.demoNote}>※デモストアのため実際の課金は発生しません（テスト決済）</p>
       <Link href="/products" className={styles.continue} onClick={onNavigate}>
         買い物を続ける
       </Link>

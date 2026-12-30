@@ -31,15 +31,23 @@
   font-size: var(--font-size-sm);
 }
 
-/* 左右の隣のカードが少しチラ見えする横スライド（scroll-snap） */
-.track {
+/*
+ * 左右の隣のカードが少しチラ見えする横スライド（scroll-snap）。
+ * 端に余白を足し、最初と最後のカードも定位置に止まれるようにする（1回の操作で必ず1枚ぶん動く）。
+ * 定位置はスマホでは中央、PC では左端（最初の表示で左側が空かないように）。
+ * .hero を付けるのは、globals.css の ul[role="list"] { padding: 0 } より優先させるため。
+ */
+.hero .track {
+  --slide-width: min(76vw, 420px);
+  --bleed: var(--space-4);
+
   display: flex;
   gap: var(--space-3);
-  margin-inline: calc(-1 * var(--space-4));
-  padding: var(--space-2) var(--space-4) var(--space-3);
+  margin-inline: calc(-1 * var(--bleed));
+  padding-block: var(--space-2) var(--space-3);
+  padding-inline: calc(50% + var(--bleed) - var(--slide-width) / 2);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--space-4);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -49,9 +57,13 @@
 }
 
 .slide {
-  flex: 0 0 76%;
-  max-width: 420px;
+  flex: 0 0 var(--slide-width);
   scroll-snap-align: center;
+}
+
+.slideLink {
+  display: block;
+  text-decoration: none;
 }
 
 .frame {
@@ -136,6 +148,21 @@
   cursor: pointer;
 }
 
+.arrow {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.arrow:hover {
+  color: var(--color-text-muted);
+}
+
 .dot::before {
   content: "";
   width: 10px;
@@ -159,14 +186,16 @@
     font-size: var(--font-size-md);
   }
 
-  .track {
-    margin-inline: calc(-1 * var(--space-5));
-    padding-inline: var(--space-5);
-    scroll-padding-inline: var(--space-5);
+  .hero .track {
+    --slide-width: min(40vw, 420px);
+    --bleed: var(--space-5);
+
+    padding-inline: var(--bleed) calc(100% + var(--bleed) - var(--slide-width));
+    scroll-padding-inline: var(--bleed);
   }
 
   .slide {
-    flex-basis: 40%;
+    scroll-snap-align: start;
   }
 }
 
